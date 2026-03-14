@@ -1,85 +1,63 @@
-# Elderly Care Spatial Monitoring
+# Elderly Care Visualization
 
-Standalone Vite + React + TypeScript front-end prototype for a hospital room visualization dashboard. This app is fully front-end only and uses local mock data for five rooms and five patients.
+Next.js App Router prototype for elderly-care floor-plan visualization and patient-condition inspection.
+
+## What it does
+
+- Keeps one persistent React Three Fiber canvas for both overview and patient modes.
+- Boots into a mock hospital overview inspired by the provided reference floor plan.
+- Accepts PNG/JPG uploads and attempts rich analysis through a local Python/OpenCV sidecar.
+- Falls back to a lightweight browser-worker heuristic reconstruction when the sidecar is unavailable.
+- Loads the provided GLTF human model, normalizes it into a usable upright body space, and places condition markers from a centralized anchor map.
 
 ## Stack
 
-- Vite
-- React 19
-- TypeScript
-- Three.js
-- React Three Fiber
-- `@react-three/drei`
-- Zustand
+- Next.js App Router
+- React + TypeScript
 - Tailwind CSS
+- Three.js with `@react-three/fiber` and `@react-three/drei`
+- Zustand
+- Optional Gemini cleanup via server-side API key
+- Optional Python FastAPI + OpenCV sidecar for richer analysis
 
-## Assumptions
-
-- Node.js 20+ and npm 10+ are installed.
-- The app lives in `visualization/` and does not modify the existing `frontend/` folder.
-- No backend, API calls, authentication, or database are used.
-
-## Bash setup
+## Run the web app
 
 ```bash
-# optional repo-wide Python virtual environment
-python -m venv .venv
-source .venv/Scripts/activate
-
-# run the front-end app
-cd visualization
 npm install
 npm run dev
 ```
 
-If you are on macOS/Linux instead of Git Bash on Windows:
+Open `http://localhost:3000`.
+
+## Optional rich analysis sidecar
 
 ```bash
-source .venv/bin/activate
+cd analysis_service
+python -m venv .venv
+.venv\\Scripts\\activate
+pip install -r requirements.txt
+uvicorn app:app --reload --port 8787
 ```
 
-## Production build
+Set `ANALYSIS_SERVICE_URL=http://127.0.0.1:8787` in `.env`.
+
+## Environment
+
+Copy `.env.example` to `.env` and fill in only what you need:
+
+- `ANALYSIS_SERVICE_URL` enables the Python/OpenCV path.
+- `GEMINI_API_KEY` enables Gemini cleanup when the upload toggle is on.
+- `NEXT_PUBLIC_UPLOAD_MAX_MB` controls client-side size validation.
+- `NEXT_PUBLIC_ANALYSIS_MAX_SIDE_PX` caps fallback worker processing size.
+
+## Validation
 
 ```bash
-cd visualization
+npm run typecheck
 npm run build
+npm test
 ```
 
-## Project structure
+## Model credit
 
-```text
-visualization/
-|- public/
-|- src/
-|  |- components/
-|  |  |- FloorPlan.tsx
-|  |  |- HospitalScene.tsx
-|  |  |- InfoPanel.tsx
-|  |  |- Legend.tsx
-|  |  |- PatientModel.tsx
-|  |  |- PriorityPulse.tsx
-|  |  `- RoomMesh.tsx
-|  |- data/
-|  |  `- hospitalData.ts
-|  |- store/
-|  |  `- useHospitalStore.ts
-|  |- App.tsx
-|  |- index.css
-|  `- main.tsx
-|- index.html
-|- package.json
-|- postcss.config.cjs
-|- tailwind.config.cjs
-|- tsconfig.json
-`- vite.config.ts
-```
-
-## Included features
-
-- Simplified 3D elderly-care floor plan with five rooms and a nurse station
-- Room priority zoning with translucent medical-dashboard color overlays
-- Smooth camera focus when entering a room
-- Primitive mannequin model ready to be swapped for a GLTF model later
-- Clickable animated body-area condition pulses
-- Zustand-driven room and condition selection
-- Responsive right-side information panel and care legend
+The bundled human model credit is preserved in [public/credits/human-model.txt](/d:/Repositories/Hackathons/Healthcare-Frontend/public/credits/human-model.txt).

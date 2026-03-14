@@ -7,10 +7,23 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencies and builds
 node_modules
+.next
 dist
 dist-ssr
+coverage
+apps/*/dist
 *.local
+*.tsbuildinfo
+
+# Local environment and runtime data
+.env*
+!.env.example
+.venv
+apps/api/data/jobs
+analysis_service/__pycache__/
+analysis_service/analyzer/__pycache__/
 
 # Editor directories and files
 .vscode/*
