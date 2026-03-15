@@ -14,7 +14,11 @@ const SceneCanvasShell = dynamic(
   },
 );
 
-export function DashboardShell() {
+interface DashboardShellProps {
+  topInset?: boolean;
+}
+
+export function DashboardShell({ topInset = false }: DashboardShellProps) {
   useHistorySync();
   const requestCameraReset = useAppStore((state) => state.requestCameraReset);
 
@@ -32,9 +36,9 @@ export function DashboardShell() {
   }, [requestCameraReset]);
 
   return (
-    <main className="relative min-h-screen overflow-hidden">
+    <div className="absolute inset-0">
       <SceneCanvasShell />
-      <OverlayLayout />
-    </main>
+      <OverlayLayout topInset={topInset} />
+    </div>
   );
 }

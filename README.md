@@ -26,6 +26,25 @@ That means:
 
 The old rich analysis path is deprecated.
 
+## Experience modes
+
+The app now has a top-level mode toggle:
+
+- `Nurse`
+  - the existing 3D hospital floor-plan and patient-condition workflow
+
+- `Doctor`
+  - the integrated patient-calling dashboard adapted from the
+    `GenAI-Genesis-2026` `twilio-and-elevenlabs` branch
+  - includes patient CRUD, profile editing, call question authoring,
+    live call polling, and call history
+
+Important:
+
+- `Doctor` mode expects the Flask backend from that shared repo to be running
+- this frontend proxies Doctor requests through:
+  - `app/api/doctor/[...path]/route.ts`
+
 ## Core concept
 
 There are 2 separate data layers in this app:
@@ -130,6 +149,10 @@ Current variables:
 
 - `NEXT_PUBLIC_ANALYSIS_MAX_SIDE_PX`
   - maximum image dimension used in local heuristic analysis
+
+- `DOCTOR_API_BASE_URL`
+  - backend base URL for the integrated Doctor workspace
+  - defaults to `http://127.0.0.1:5000`
 
 No Python or Gemini environment variables are required for the current path.
 

@@ -1,5 +1,5 @@
-import { DashboardShell } from '@/components/app-shell/dashboard-shell';
+import { ExperienceShell } from '@/components/app-shell/experience-shell';
 
 export default function Page() {
-  return <DashboardShell />;
+  return <ExperienceShell />;
 }
