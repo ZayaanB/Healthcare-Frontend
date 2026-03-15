@@ -51,7 +51,6 @@ export function UploadPanel() {
       const result = await analyzeUpload({
         file,
         requestId,
-        useGemini: true,
         signal: controller.signal,
       });
       finishAnalysis({

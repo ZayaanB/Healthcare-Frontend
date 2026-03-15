@@ -1,51 +1,20 @@
-import type { AnalyzeApiResponse } from '@/types/api';
 import type { ParsedFloorplan } from '@/types/domain';
 import { hashFile } from '@/lib/analysis/hash';
 
 export async function analyzeUpload({
   file,
   requestId,
-  useGemini,
   signal,
 }: {
   file: File;
   requestId: string;
-  useGemini: boolean;
   signal: AbortSignal;
 }): Promise<{
   parsedFloorplan: ParsedFloorplan;
-  mode: 'rich' | 'fallback';
+  mode: 'fallback';
 }> {
   const imageHash = await hashFile(file);
-  const formData = new FormData();
-  formData.append('file', file);
-  formData.append('requestId', requestId);
-  formData.append('useGemini', String(useGemini));
-  formData.append('imageHash', imageHash);
-
-  try {
-    const response = await fetch('/api/analyze-floorplan', {
-      method: 'POST',
-      body: formData,
-      signal,
-    });
-
-    const payload = (await response.json()) as AnalyzeApiResponse;
-    if (payload.ok) {
-      return {
-        parsedFloorplan: payload.parsedFloorplan,
-        mode: 'rich',
-      };
-    }
-
-    if (payload.mode === 'error') {
-      return runFallbackAnalysis(file, requestId, imageHash, signal);
-    }
-
-    return runFallbackAnalysis(file, requestId, imageHash, signal);
-  } catch {
-    return runFallbackAnalysis(file, requestId, imageHash, signal);
-  }
+  return runFallbackAnalysis(file, requestId, imageHash, signal);
 }
 
 async function runFallbackAnalysis(file: File, requestId: string, imageHash: string, signal: AbortSignal) {

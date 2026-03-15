@@ -14,13 +14,19 @@ export interface AnalyzeApiFallback {
   reason: string;
 }
 
+export interface AnalyzeApiDeprecated {
+  ok: false;
+  mode: 'deprecated';
+  reason: string;
+}
+
 export interface AnalyzeApiError {
   ok: false;
   mode: 'error';
   reason: string;
 }
 
-export type AnalyzeApiResponse = AnalyzeApiSuccess | AnalyzeApiFallback | AnalyzeApiError;
+export type AnalyzeApiResponse = AnalyzeApiSuccess | AnalyzeApiFallback | AnalyzeApiDeprecated | AnalyzeApiError;
 
 export interface LiveRoomDataApiSuccess {
   ok: true;
