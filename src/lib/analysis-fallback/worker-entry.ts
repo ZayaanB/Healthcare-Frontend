@@ -51,8 +51,7 @@ workerScope.onmessage = async (event: MessageEvent<{ file: File; requestId: stri
     }
 
     const { roomCandidates, ignoredRegions } = buildHeuristicRoomCandidates({
-      width: preprocessed.width,
-      height: preprocessed.height,
+      preprocessed,
       contentBounds: bounds,
     });
 

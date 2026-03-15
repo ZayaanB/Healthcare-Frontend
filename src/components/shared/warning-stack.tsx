@@ -8,7 +8,7 @@ export function WarningStack() {
   const uploadError = useAppStore((state) => state.uploadState.error);
 
   const warnings = useMemo(() => {
-    const items = [...parsedFloorplan.warnings];
+    const items = parsedFloorplan.warnings.filter((warning) => warning.level !== 'info');
     if (uploadError) {
       items.unshift({
         id: 'upload-error-inline',

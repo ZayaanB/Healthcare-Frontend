@@ -1,4 +1,5 @@
 import { buildMockPatientPool } from '@/lib/data/mock-patients';
+import { getPatientDisplayId } from '@/lib/data/patient-identity';
 import type { ParsedFloorplan, Patient, Priority, Severity } from '@/types/domain';
 
 const priorityOrder: Record<Severity, Priority> = {
@@ -27,8 +28,9 @@ export function assignPatientsToFloorplan(parsedFloorplan: ParsedFloorplan, seed
     return {
       ...template,
       id: `generated-patient-${index + 1}`,
-      name: `Generated Patient ${index + 1}`,
+      name: getPatientDisplayId({ id: `generated-patient-${index + 1}` }),
       age: 80 + (index % 8),
+      summary: `Anonymous patient record under active elderly-care monitoring with ${template.conditions.length} tracked condition${template.conditions.length > 1 ? 's' : ''}.`,
     };
   });
 

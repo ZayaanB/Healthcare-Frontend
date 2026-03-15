@@ -1,16 +1,39 @@
 'use client';
 
+import { useState } from 'react';
+
 export function Legend() {
+  const [open, setOpen] = useState(false);
+
   return (
-    <section className="medical-panel rounded-[28px] p-4">
-      <h2 className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">Legend</h2>
-      <div className="mt-3 grid gap-2 text-sm text-slate-700">
-        <LegendRow color="#79c68e" label="Low priority care room" />
-        <LegendRow color="#e8ca57" label="Medium priority care room" />
-        <LegendRow color="#e79653" label="High priority care room" />
-        <LegendRow color="#df6e62" label="Critical priority care room" />
-        <LegendRow color="#c9d3da" label="Non-care or uncertain room" />
-      </div>
+    <section
+      className={`overflow-hidden border border-[var(--line)] shadow-[var(--shadow)] transition-[padding,border-radius,background-color] duration-200 ${
+        open
+          ? 'medical-panel rounded-[28px] p-4'
+          : 'rounded-[24px] bg-[var(--panel-strong)] px-4 py-3'
+      }`}
+      style={{ isolation: 'isolate' }}
+    >
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        className="flex w-full items-center justify-between gap-3 text-left"
+      >
+        <h2 className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">Legend</h2>
+        <span className="text-lg font-semibold leading-none text-slate-500" aria-hidden="true">
+          {open ? '^' : 'v'}
+        </span>
+      </button>
+
+      {open ? (
+        <div className="mt-3 grid gap-2 text-sm text-slate-700">
+          <LegendRow color="#79c68e" label="Low priority care room" />
+          <LegendRow color="#e8ca57" label="Medium priority care room" />
+          <LegendRow color="#e79653" label="High priority care room" />
+          <LegendRow color="#df6e62" label="Critical priority care room" />
+          <LegendRow color="#c9d3da" label="Non-care or uncertain room" />
+        </div>
+      ) : null}
     </section>
   );
 }

@@ -21,6 +21,7 @@ export async function runRichAnalysis({
 }) {
   const serviceUrl = process.env.ANALYSIS_SERVICE_URL;
   if (!serviceUrl) {
+    console.warn('[rich-analysis] ANALYSIS_SERVICE_URL is not configured.');
     return null;
   }
 
@@ -28,12 +29,23 @@ export async function runRichAnalysis({
   formData.append('file', file);
   formData.append('imageHash', imageHash);
 
-  const serviceResponse = await fetch(`${serviceUrl.replace(/\/$/, '')}/v1/analyze-floorplan`, {
-    method: 'POST',
-    body: formData,
-  });
+  let serviceResponse: Response;
+  try {
+    serviceResponse = await fetch(`${serviceUrl.replace(/\/$/, '')}/v1/analyze-floorplan`, {
+      method: 'POST',
+      body: formData,
+    });
+  } catch (error) {
+    console.error('[rich-analysis] Failed to reach analysis service.', error);
+    return null;
+  }
 
   if (!serviceResponse.ok) {
+    const details = await serviceResponse.text().catch(() => '');
+    console.error(
+      `[rich-analysis] Analysis service returned ${serviceResponse.status} ${serviceResponse.statusText}.`,
+      details || '(no response body)',
+    );
     return null;
   }
 

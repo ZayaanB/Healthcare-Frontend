@@ -116,6 +116,7 @@ export interface RoomRecord {
   parsedLabel: string;
   type: RoomType;
   priority: Priority;
+  displayColor?: string;
   confidence: number;
   occupancyStatus: OccupancyStatus;
   patientId?: string;

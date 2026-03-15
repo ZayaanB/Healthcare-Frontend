@@ -14,6 +14,7 @@ export function SceneCanvasShell() {
   const sceneMode = useAppStore((state) => state.sceneMode);
   const selectRoom = useAppStore((state) => state.selectRoom);
   const selectCondition = useAppStore((state) => state.selectCondition);
+  const selectAnchor = useAppStore((state) => state.selectAnchor);
 
   useEffect(() => {
     const warmAsset = async () => {
@@ -44,6 +45,7 @@ export function SceneCanvasShell() {
 
           if (sceneMode === 'patient') {
             selectCondition(null);
+            selectAnchor(null);
           } else {
             selectRoom(null);
           }

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from fastapi import FastAPI, File, UploadFile
+from fastapi import FastAPI, File, HTTPException, UploadFile
 
 from analyzer.classify import get_warnings
 from analyzer.ocr import extract_labels
@@ -20,10 +20,13 @@ def health():
 @app.post("/v1/analyze-floorplan", response_model=AnalysisResponse)
 async def analyze_floorplan(file: UploadFile = File(...)):
     file_bytes = await file.read()
-    image = decode_image(file_bytes)
+    try:
+        image = decode_image(file_bytes)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     _, threshold = preprocess_image(image)
     bounds = find_content_bounds(threshold)
-    room_candidates = build_room_candidates(bounds)
+    room_candidates = build_room_candidates(threshold, bounds)
     return AnalysisResponse(
         warnings=get_warnings(),
         roomCandidates=room_candidates,

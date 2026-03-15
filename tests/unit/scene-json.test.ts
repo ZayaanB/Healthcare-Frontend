@@ -52,4 +52,29 @@ describe('buildParsedFloorplanFromCandidates', () => {
     expect(parsed.classifiedRooms[0]?.type).toBe('care');
     expect(parsed.classifiedRooms[1]?.type).toBe('nonCare');
   });
+
+  it('does not classify support spaces with the word room as care', () => {
+    const parsed = buildParsedFloorplanFromCandidates({
+      analysisMode: 'fallback',
+      imageHash: 'test-hash',
+      warnings: [],
+      roomCandidates: [
+        {
+          id: 'dining-room',
+          name: 'Dining Room',
+          parsedLabel: 'Dining Room',
+          labelSource: 'generated',
+          confidence: 0.7,
+          kind: 'rect',
+          rect: { x: 0, y: 0, width: 100, height: 80 },
+          source: 'fallback',
+        },
+      ],
+      labels: [],
+      ignoredRegions: [],
+      wallHints: [],
+    });
+
+    expect(parsed.classifiedRooms[0]?.type).toBe('nonCare');
+  });
 });

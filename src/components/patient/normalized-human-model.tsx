@@ -9,7 +9,7 @@ interface NormalizedHumanModelProps {
   children?: React.ReactNode;
 }
 
-const MODEL_CORRECTION_ROTATION: [number, number, number] = [Math.PI / 2, Math.PI, 0];
+const MODEL_CORRECTION_ROTATION: [number, number, number] = [0, 0, 0];
 
 export const NormalizedHumanModel = forwardRef<Group, NormalizedHumanModelProps>(
   function NormalizedHumanModel({ children }, forwardedRef) {

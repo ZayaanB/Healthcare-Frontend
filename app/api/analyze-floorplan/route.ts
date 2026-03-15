@@ -29,9 +29,9 @@ export async function POST(request: Request) {
     const payload: AnalyzeApiResponse = {
       ok: false,
       mode: 'fallback-required',
-      reason: 'Rich analysis is unavailable.',
+      reason: 'Rich analysis is unavailable. Falling back to the browser-side heuristic pipeline.',
     };
-    return NextResponse.json(payload, { status: 503 });
+    return NextResponse.json(payload);
   }
 
   const payload: AnalyzeApiResponse = {

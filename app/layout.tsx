@@ -21,8 +21,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body className={`${sans.variable} ${mono.variable} bg-[var(--background)] text-[var(--foreground)]`}>
+    <html lang="en" suppressHydrationWarning>
+      <body
+        suppressHydrationWarning
+        className={`${sans.variable} ${mono.variable} bg-[var(--background)] text-[var(--foreground)]`}
+      >
         {children}
       </body>
     </html>

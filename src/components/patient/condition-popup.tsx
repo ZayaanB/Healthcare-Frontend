@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { isNarrowViewport } from '@/lib/browser/viewport';
+import { getBodyAreaLabel } from '@/lib/scene/body-anchors';
 import { useAppStore } from '@/store/useAppStore';
 import type { Condition } from '@/types/domain';
 
@@ -40,7 +41,7 @@ export function ConditionPopup() {
 
   if (narrow) {
     return (
-      <div className="pointer-events-auto absolute inset-x-3 bottom-3 z-40 rounded-[28px] border border-slate-200 bg-white/96 p-4 shadow-2xl">
+      <div className="pointer-events-auto absolute inset-x-3 bottom-3 z-40 flex max-h-[60vh] flex-col overflow-hidden rounded-[28px] border border-slate-200 bg-white/96 p-4 shadow-2xl">
         <PopupBody condition={condition} onClose={() => selectCondition(null)} />
       </div>
     );
@@ -51,10 +52,11 @@ export function ConditionPopup() {
 
   return (
     <div
-      className="pointer-events-auto absolute z-40 w-[340px] rounded-[28px] border border-slate-200 bg-white/96 p-4 shadow-2xl"
+      className="pointer-events-auto absolute z-40 flex w-[340px] flex-col overflow-hidden rounded-[28px] border border-slate-200 bg-white/96 p-4 shadow-2xl"
       style={{ left, top, maxHeight: '50vh' }}
       onPointerDown={(event) => event.stopPropagation()}
       onWheel={(event) => event.stopPropagation()}
+      onClick={(event) => event.stopPropagation()}
     >
       <PopupBody condition={condition} onClose={() => selectCondition(null)} />
     </div>
@@ -69,13 +71,13 @@ function PopupBody({
   onClose: () => void;
 }) {
   return (
-    <>
+    <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-400">Condition</p>
           <h3 className="mt-1 text-xl font-semibold text-slate-900">{condition.label}</h3>
           <p className="mt-1 text-sm text-slate-600">
-            {condition.bodyArea} • <span style={{ color: condition.color }}>{condition.severity}</span>
+            {getBodyAreaLabel(condition.bodyArea)} | <span style={{ color: condition.color }}>{condition.severity}</span>
           </p>
         </div>
         <button
@@ -86,13 +88,13 @@ function PopupBody({
           Close
         </button>
       </div>
-      <div className="scrollbar-thin mt-4 space-y-3 overflow-auto pr-2" style={{ maxHeight: 'calc(50vh - 5rem)' }}>
+      <div className="scrollbar-thin mt-4 min-h-0 flex-1 space-y-3 overflow-auto pr-2">
         <Section label="Summary">{condition.shortDescription}</Section>
         <Section label="Care Notes">{condition.detailedNotes}</Section>
         <Section label="Monitoring">{condition.monitoring}</Section>
         <Section label="Recommended Support">{condition.recommendedSupport}</Section>
       </div>
-    </>
+    </div>
   );
 }
 

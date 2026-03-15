@@ -1,4 +1,5 @@
 import type { BodyAnchorId, Condition, Patient, Severity } from '@/types/domain';
+import { getPatientDisplayId } from '@/lib/data/patient-identity';
 import { severityToColor } from '@/lib/scene/priority-colors';
 
 const conditionTemplates: Array<{
@@ -84,29 +85,6 @@ const conditionTemplates: Array<{
   },
 ];
 
-const patientNames = [
-  'Eleanor Price',
-  'Samuel Reed',
-  'Lina Chen',
-  'Gloria Martinez',
-  'Harold Bennett',
-  'Margaret Webb',
-  'Joan Fuller',
-  'Walter Hayes',
-  'Carmen Silva',
-  'Doris Patel',
-  'Helen Morris',
-  'Arthur Pope',
-  'Vivian Cole',
-  'Franklin Ross',
-  'Amina Brooks',
-  'Thomas Neal',
-  'Sofia Ortiz',
-  'Rita Nguyen',
-  'Kenneth Ward',
-  'Mabel Turner',
-];
-
 function rotate<T>(items: readonly T[], start: number, count: number): T[] {
   return Array.from({ length: count }, (_, index) => items[(start + index) % items.length]);
 }
@@ -128,9 +106,9 @@ export function buildMockPatientPool(count = 20): Patient[] {
 
     return {
       id: `patient-${index + 1}`,
-      name: patientNames[index % patientNames.length],
+      name: getPatientDisplayId({ id: `patient-${index + 1}` }),
       age: 76 + (index % 14),
-      summary: `${patientNames[index % patientNames.length]} is under active elderly-care monitoring with ${conditions.length} tracked condition${conditions.length > 1 ? 's' : ''}.`,
+      summary: `Anonymous patient record under active elderly-care monitoring with ${conditions.length} tracked condition${conditions.length > 1 ? 's' : ''}.`,
       conditions,
     };
   });

@@ -4,8 +4,8 @@ export function getFallbackWarnings(): AnalysisWarning[] {
   return [
     {
       id: 'fallback-analysis-active',
-      level: 'warning',
-      message: 'Rich analysis was unavailable, so the layout was reconstructed with a lighter heuristic fallback.',
+      level: 'info',
+      message: 'Running in browser fallback analysis mode. Layout structure is best-effort unless the optional Python analyzer is running.',
       code: 'fallback-analysis',
     },
     {

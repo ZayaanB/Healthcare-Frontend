@@ -1,7 +1,8 @@
 import type { AnalysisWarning, ParsedFloorplan, RoomCandidate, RoomRecord } from '@/types/domain';
 
-const careRegex = /\b(room|rm|resident|bed)\b/i;
 const nonCareRegex = /\b(nurse|station|storage|utility|hall|corridor|office|kitchen|dining|common|library|mechanical|pantry|bath|spa)\b/i;
+const numberedCareRegex = /\b(?:room|rm)\s*[a-z-]*\d+[a-z]?\b/i;
+const careLabelRegex = /\b(resident|patient|bed(?:room)?|ward|suite)\b/i;
 
 export function buildParsedFloorplanFromCandidates({
   analysisMode,
@@ -29,7 +30,7 @@ export function buildParsedFloorplanFromCandidates({
 
   const classifiedRooms: RoomRecord[] = safeCandidates.map((candidate) => {
     const label = candidate.parsedLabel || candidate.name || 'Unknown Zone';
-    const type = careRegex.test(label) ? 'care' : nonCareRegex.test(label) ? 'nonCare' : 'unknown';
+    const type = classifyRoomType(label);
     const priority = type === 'care' ? 'medium' : 'none';
     const rect = candidate.rect ?? { x: bounds.minX, y: bounds.minY, width: longestSide, height: longestSide };
 
@@ -60,6 +61,8 @@ export function buildParsedFloorplanFromCandidates({
     };
   });
 
+  const visualBounds = getVisualBounds(classifiedRooms);
+
   return {
     metadata: {
       id: imageHash ?? `${analysisMode}-analysis`,
@@ -80,13 +83,20 @@ export function buildParsedFloorplanFromCandidates({
     ignoredRegions,
     wallHints,
     debugOverlays: [],
-    bounds: {
-      minX: 0,
-      maxX: 22,
-      minY: 0,
-      maxY: 18,
-    },
+    bounds: visualBounds,
   } satisfies ParsedFloorplan;
+}
+
+function classifyRoomType(label: string) {
+  if (nonCareRegex.test(label)) {
+    return 'nonCare' as const;
+  }
+
+  if (numberedCareRegex.test(label) || careLabelRegex.test(label)) {
+    return 'care' as const;
+  }
+
+  return 'unknown' as const;
 }
 
 function getCandidateBounds(candidates: RoomCandidate[]) {
@@ -122,5 +132,46 @@ function buildFallbackPlate(): RoomCandidate {
     kind: 'rect',
     rect: { x: 0, y: 0, width: 12, height: 8 },
     source: 'fallback',
+  };
+}
+
+function getVisualBounds(classifiedRooms: RoomRecord[]) {
+  const bounds = classifiedRooms.reduce(
+    (accumulator, room) => {
+      if (room.visual.kind !== 'rect') {
+        return accumulator;
+      }
+
+      const { x, z, width, depth } = room.visual.rect;
+      return {
+        minX: Math.min(accumulator.minX, x - width / 2),
+        maxX: Math.max(accumulator.maxX, x + width / 2),
+        minY: Math.min(accumulator.minY, z - depth / 2),
+        maxY: Math.max(accumulator.maxY, z + depth / 2),
+      };
+    },
+    {
+      minX: Number.POSITIVE_INFINITY,
+      maxX: Number.NEGATIVE_INFINITY,
+      minY: Number.POSITIVE_INFINITY,
+      maxY: Number.NEGATIVE_INFINITY,
+    },
+  );
+
+  if (!Number.isFinite(bounds.minX) || !Number.isFinite(bounds.maxX) || !Number.isFinite(bounds.minY) || !Number.isFinite(bounds.maxY)) {
+    return {
+      minX: 0,
+      maxX: 22,
+      minY: 0,
+      maxY: 18,
+    };
+  }
+
+  const pad = 1.4;
+  return {
+    minX: bounds.minX - pad,
+    maxX: bounds.maxX + pad,
+    minY: bounds.minY - pad,
+    maxY: bounds.maxY + pad,
   };
 }

@@ -1,4 +1,6 @@
 import type { ParsedFloorplan } from '@/types/domain';
+import type { Patient } from '@/types/domain';
+import type { LiveRoomFeedTemplate } from '@/types/live-data';
 
 export interface AnalyzeApiSuccess {
   ok: true;
@@ -19,3 +21,24 @@ export interface AnalyzeApiError {
 }
 
 export type AnalyzeApiResponse = AnalyzeApiSuccess | AnalyzeApiFallback | AnalyzeApiError;
+
+export interface LiveRoomDataApiSuccess {
+  ok: true;
+  parsedFloorplan: ParsedFloorplan;
+  patients: Patient[];
+  assignedRoomIds: string[];
+  unassignedRoomIds: string[];
+}
+
+export interface LiveRoomDataApiTemplate {
+  ok: true;
+  template: LiveRoomFeedTemplate;
+}
+
+export interface LiveRoomDataApiError {
+  ok: false;
+  reason: string;
+}
+
+export type LiveRoomDataApiResponse = LiveRoomDataApiSuccess | LiveRoomDataApiError;
+export type LiveRoomDataTemplateApiResponse = LiveRoomDataApiTemplate;

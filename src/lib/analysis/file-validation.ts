@@ -27,15 +27,76 @@ export async function validateUploadFile(file: File): Promise<ValidatedUpload> {
   }
 
   const bitmap = await createImageBitmap(file);
-  const previewUrl = URL.createObjectURL(file);
+  const sanitizedFile = await sanitizeUpload(file, bitmap);
+  const previewUrl = URL.createObjectURL(sanitizedFile);
   const validated = {
-    file,
+    file: sanitizedFile,
     previewUrl,
     width: bitmap.width,
     height: bitmap.height,
-    size: file.size,
-    mimeType,
+    size: sanitizedFile.size,
+    mimeType: sanitizedFile.type,
   };
   bitmap.close();
   return validated;
+}
+
+async function sanitizeUpload(file: File, bitmap: ImageBitmap) {
+  const targetType = file.type === 'image/jpeg' ? 'image/jpeg' : 'image/png';
+
+  if (typeof OffscreenCanvas !== 'undefined') {
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    const context = canvas.getContext('2d');
+
+    if (!context) {
+      throw new Error('Unable to prepare this image for analysis.');
+    }
+
+    context.fillStyle = '#ffffff';
+    context.fillRect(0, 0, bitmap.width, bitmap.height);
+    context.drawImage(bitmap, 0, 0);
+    const blob = await canvas.convertToBlob({
+      type: targetType,
+      quality: targetType === 'image/jpeg' ? 0.95 : undefined,
+    });
+    return toFile(blob, file.name, file.lastModified);
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  const context = canvas.getContext('2d');
+
+  if (!context) {
+    throw new Error('Unable to prepare this image for analysis.');
+  }
+
+  context.fillStyle = '#ffffff';
+  context.fillRect(0, 0, bitmap.width, bitmap.height);
+  context.drawImage(bitmap, 0, 0);
+
+  const blob = await new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(
+      (nextBlob) => {
+        if (!nextBlob) {
+          reject(new Error('Unable to prepare this image for analysis.'));
+          return;
+        }
+        resolve(nextBlob);
+      },
+      targetType,
+      targetType === 'image/jpeg' ? 0.95 : undefined,
+    );
+  });
+
+  return toFile(blob, file.name, file.lastModified);
+}
+
+function toFile(blob: Blob, originalName: string, lastModified: number) {
+  const extension = blob.type === 'image/jpeg' ? '.jpg' : '.png';
+  const baseName = originalName.replace(/\.[^.]+$/, '') || 'floorplan';
+  return new File([blob], `${baseName}${extension}`, {
+    type: blob.type,
+    lastModified,
+  });
 }
