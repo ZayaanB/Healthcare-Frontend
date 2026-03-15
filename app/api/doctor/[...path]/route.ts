@@ -66,7 +66,7 @@ async function proxyDoctorRequest(request: Request, context: RouteContext) {
 
     return NextResponse.json(
       {
-        error: `Doctor backend unavailable at ${baseUrl}. Start the Flask service from the integrated GenAI-Genesis repo or update DOCTOR_API_BASE_URL.`,
+        error: `Doctor backend unavailable at ${baseUrl}. Start the FastAPI service from the integrated GenAI-Genesis repo or update DOCTOR_API_BASE_URL.`,
       },
       { status: 502 },
     );

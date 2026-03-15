@@ -41,7 +41,7 @@ The app now has a top-level mode toggle:
 
 Important:
 
-- `Doctor` mode expects the Flask backend from that shared repo to be running
+- `Doctor` mode expects the FastAPI backend from that shared repo to be running
 - this frontend proxies Doctor requests through:
   - `app/api/doctor/[...path]/route.ts`
 
@@ -155,6 +155,31 @@ Current variables:
   - defaults to `http://127.0.0.1:5000`
 
 No Python or Gemini environment variables are required for the current path.
+
+## Vercel + Vultr deployment
+
+For production, deploy the frontend and backend separately:
+
+- Vercel hosts this Next.js app.
+- Vultr hosts the FastAPI backend from `Backend/GenAI-Genesis-2026`.
+
+Use this wiring:
+
+1. Set `DOCTOR_API_BASE_URL` in Vercel to your public Vultr backend origin.
+  - Example: `https://api.your-domain.com`
+2. Keep frontend Doctor calls pointed at `/api/doctor/*`.
+  - The browser talks only to Vercel.
+  - The Vercel route handler proxies requests server-side to Vultr.
+3. Do not point `DOCTOR_API_BASE_URL` at the frontend URL.
+  - It must target the backend origin.
+4. Prefer HTTPS on the Vultr side.
+  - Twilio and production browsers should not depend on plain HTTP.
+
+Why this avoids cross-origin issues:
+
+- the browser never calls Vultr directly for Doctor mode
+- Vercel calls Vultr from the server side
+- that means no browser CORS requirement for the Doctor dashboard path
 
 ## High-level architecture
 

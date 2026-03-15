@@ -71,7 +71,7 @@ export const bodyAnchors: Record<BodyAnchorId, BodyAnchor> = {
     id: 'chest',
     label: 'Chest',
     position: [0, 1.42, DEFAULT_FRONT_PLANE_Z],
-    forwardOffset: 0,
+    forwardOffset: 0.04,
     allowedOffset: [0.07, 0.05, 0.035],
     popupDirection: 'center',
     severityScale: 1.04,

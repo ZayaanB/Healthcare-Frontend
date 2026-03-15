@@ -12,7 +12,7 @@ interface TopBarProps {
 
 const modeCopy: Record<AppMode, { title: string; description: string }> = {
   nurse: {
-    title: 'Nurse',
+    title: 'Hospital',
     description: '3D floor plan, live room data, and bedside inspection',
   },
   doctor: {

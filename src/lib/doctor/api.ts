@@ -26,6 +26,8 @@ async function requestDoctorApi<T>(path: string, init?: RequestInit): Promise<T>
     const message =
       typeof payload === 'object' && payload !== null && 'error' in payload
         ? String(payload.error)
+        : typeof payload === 'object' && payload !== null && 'detail' in payload
+          ? String(payload.detail)
         : `Doctor API request failed with status ${response.status}.`;
 
     throw new Error(message);

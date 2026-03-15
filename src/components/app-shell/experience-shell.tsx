@@ -18,6 +18,17 @@ export function ExperienceShell() {
     const storedMode = window.localStorage.getItem(appModeStorageKey);
     if (storedMode === 'nurse' || storedMode === 'doctor') {
       setAppMode(storedMode);
+      return;
+    }
+
+    // Backward compatibility for previously stored display labels.
+    if (storedMode === 'Hospital') {
+      setAppMode('nurse');
+      return;
+    }
+
+    if (storedMode === 'Doctor') {
+      setAppMode('doctor');
     }
   }, []);
 
